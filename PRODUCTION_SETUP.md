@@ -8,7 +8,7 @@ This repository contains the Express API. Do not mark production live until the 
 3. Configure Atlas Network Access for the API host's outbound IPs. Avoid `0.0.0.0/0` for production unless no fixed-egress option exists and you explicitly accept the exposure.
 4. In the API host's secret settings, set `MONGODB_URI` to the private Atlas connection URI and `DB_NAME=caterpro`.
 5. The API startup connects through Mongoose and a separate native MongoDB client used by BetterAuth, pings the database, and refuses production startup if they fail. Mongoose models build their indexes at startup.
-6. Run the seed command only after setting private `SEED_ADMIN_*` and `SEED_MANAGER_*` fields in the host's one-off job/secret settings. Use unique strong passwords. Seed logs do not print them. Public registration creates Customers only. The seed intentionally creates no fake package prices, availability or testimonials; the authorized partner must publish real catalogue data.
+6. Run the seed command only after setting private `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in the host's one-off job/secret settings. A manager account is optional; an Admin can authorize one later. Use a unique strong password. Seed logs do not print it. Public registration creates Customers only. The seed intentionally creates no fake package prices, availability or testimonials; the authorized partner must publish real catalogue data.
 
 ## 2. Express API host (Render blueprint supplied)
 `render.yaml` is a deployment template, not a completed deployment. Review the plan/price and region before creating the service. In the host console:

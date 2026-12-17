@@ -25,7 +25,7 @@ Copy `.env.example` to `.env` and fill: `MONGODB_URI`, `BETTER_AUTH_SECRET`, `CL
 ```bash
 npm install
 cp .env.example .env   # fill values
-npm run seed           # creates private admin/manager accounts + platform category taxonomy
+npm run seed           # creates private Admin + platform category taxonomy; manager optional
 npm run dev            # http://localhost:5000
 ```
 

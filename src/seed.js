@@ -28,10 +28,13 @@ const { initAuth, getAuth }=require('./config/auth');
   }
   const adminEmail=process.env.SEED_ADMIN_EMAIL, adminPassword=process.env.SEED_ADMIN_PASSWORD;
   const managerEmail=process.env.SEED_MANAGER_EMAIL, managerPassword=process.env.SEED_MANAGER_PASSWORD;
-  if(!adminEmail||!adminPassword||!managerEmail||!managerPassword){ console.error('Set SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, SEED_MANAGER_EMAIL and SEED_MANAGER_PASSWORD in the private .env before seeding.'); process.exit(1); }
+  if(!adminEmail||!adminPassword){ console.error('Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in the private .env before seeding.'); process.exit(1); }
   await ensureUser(process.env.SEED_ADMIN_NAME||'CaterPro Admin',adminEmail,adminPassword,'admin');
-  await ensureUser(process.env.SEED_MANAGER_NAME||'Catering Partner',managerEmail,managerPassword,'manager',{ businessName:process.env.SEED_BUSINESS_NAME||'CaterPro Partner', businessDescription:'Catering partner profile', phone:process.env.SEED_MANAGER_PHONE||'', address:process.env.SEED_MANAGER_ADDRESS||'' });
-  console.log('Admin and manager accounts provisioned. No packages or testimonials are fabricated; managers must publish real package data.');
-  console.log('\n✅ Seed complete. Admin and manager accounts were provisioned from private environment variables. No passwords are printed.');
+  if(managerEmail||managerPassword){
+    if(!managerEmail||!managerPassword){console.error('To optionally seed a manager, set both SEED_MANAGER_EMAIL and SEED_MANAGER_PASSWORD.');process.exit(1);}
+    await ensureUser(process.env.SEED_MANAGER_NAME||'Catering Partner',managerEmail,managerPassword,'manager',{businessName:process.env.SEED_BUSINESS_NAME||'CaterPro Partner',businessDescription:'Catering partner profile',phone:process.env.SEED_MANAGER_PHONE||'',address:process.env.SEED_MANAGER_ADDRESS||''});
+  }
+  console.log(`Admin account provisioned${managerEmail?' with an optional manager account':''}. No fake package prices, availability or testimonials are seeded; managers must publish real package data.`);
+  console.log('\n✅ Seed complete. Seeded credentials are never printed.');
   await mongoose.disconnect(); process.exit(0);
 })();
