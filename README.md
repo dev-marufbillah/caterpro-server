@@ -10,7 +10,7 @@ Premium catering platform connecting customers with professional catering busine
 - BetterAuth (MongoDB adapter + JWT plugin), RBAC: Admin / Manager / Customer
 - Package CRUD with embedded menu items, advanced search/filter/sort/pagination via backend queries
 - Booking workflow: Pending → Confirmed → Preparation → In Progress → Completed → Paid (backend-calculated totals)
-- Stripe + SSLCommerz payments with server-side verification, duplicate prevention
+- SSLCommerz is the preferred Bangladesh checkout; Stripe card checkout is also available. Both use server-side verification and duplicate-payment prevention.
 - MongoDB aggregation analytics for all dashboards
 - Gemini AI Catering Assistant grounded on live DB packages
 - PDF quotation, email notifications, wishlist, testimonials
@@ -19,7 +19,7 @@ Premium catering platform connecting customers with professional catering busine
 Express, Mongoose, MongoDB, BetterAuth, JWT, Zod, Stripe, Nodemailer, PDFKit, Axios, Morgan, Dotenv
 
 ## Environment Variables
-Copy `.env.example` to `.env` and fill: `MONGODB_URI`, `BETTER_AUTH_SECRET`, `CLIENT_URL`, `GOOGLE_CLIENT_ID/SECRET`, `STRIPE_SECRET_KEY`, `SSLCOMMERZ_*`, `GEMINI_API_KEY`, `JWT_SECRET`
+Copy `.env.example` to `.env` and fill: `MONGODB_URI`, `BETTER_AUTH_SECRET`, `CLIENT_URL`, `GOOGLE_CLIENT_ID/SECRET`, `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD`, `SSLCOMMERZ_IS_LIVE=false` for sandbox testing; optionally `STRIPE_SECRET_KEY`, plus `GEMINI_API_KEY`, `JWT_SECRET`
 
 ## Local Development
 ```bash
@@ -33,7 +33,7 @@ npm run dev            # http://localhost:5000
 Set private `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_MANAGER_EMAIL` and `SEED_MANAGER_PASSWORD` in `.env` before `npm run seed`. The seed command never prints or stores passwords in source control. Use strong unique passwords and share access details through a secure channel. Public registrations are always Customers.
 
 ## Deployment
-Deploy to Render/Railway/VPS. Set all env vars in production, set `CLIENT_URL` to live client URL, `BETTER_AUTH_URL` to live server URL. Ensure CORS allows client origin. Never commit `.env`.
+Deploy the API to Render/Railway/VPS and the client to Vercel. Set MongoDB, BetterAuth, Google OAuth, SSLCommerz sandbox credentials, Gemini and the exact client/server origins in the hosting secret manager. Keep `SSLCOMMERZ_IS_LIVE=false` until sandbox callbacks and verification pass; switch to live only with merchant approval. Ensure CORS and BetterAuth trusted origins use the deployed client URL. Never commit `.env`. Production is not live until these external credentials and host settings are configured and tested.
 
 ## Repository
 https://github.com/dev-marufbillah/caterpro-server.git
