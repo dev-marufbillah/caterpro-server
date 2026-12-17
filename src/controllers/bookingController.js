@@ -1,7 +1,9 @@
+const {publicError}=require('../utils/errors');
 const Booking = require('../models/Booking');
 const Package = require('../models/Package');
 const { sendEmail } = require('../services/email');
 const { calculateBookingTotal, canTransition } = require('../utils/booking');
+const {escapeRegex}=require('../utils/search');
 exports.create = async (req,res)=>{
   try{
     const { packageId, eventType, eventDate, location, guestCount, specialInstructions='' } = req.body;
@@ -22,7 +24,7 @@ exports.create = async (req,res)=>{
     });
     sendEmail(req.user.email, 'Booking request submitted - CaterPro', `<p>Your booking for <b>${pkg.name}</b> on ${date.toDateString()} for ${guests} guests has been submitted. Total: ${totalAmount} BDT (pay after service).</p>`);
     res.status(201).json({ success:true, data:booking });
-  }catch(e){ res.status(500).json({ success:false, message:e.message }); }
+  }catch(e){ res.status(500).json({ success:false, message:publicError(e) }); }
 };
 exports.myBookings = async (req,res)=>{
   const data = await Booking.find({ customerId: req.user.id }).sort({ createdAt:-1 }).lean();
@@ -41,7 +43,7 @@ exports.managerEvents = async (req,res)=>{
 exports.adminBookings = async (req,res)=>{
   const { search='', status='', paymentStatus='', managerId='', date='' } = req.query;
   const filter={};
-  if(search) filter.$or=[{customerName:{$regex:search,$options:'i'}},{customerEmail:{$regex:search,$options:'i'}},{packageName:{$regex:search,$options:'i'}}];
+  if(search){if(String(search).length>100)return res.status(400).json({success:false,message:'Search must be 100 characters or fewer'});const safe=escapeRegex(search);filter.$or=[{customerName:{$regex:safe,$options:'i'}},{customerEmail:{$regex:safe,$options:'i'}},{packageName:{$regex:safe,$options:'i'}}];}
   if(status) filter.bookingStatus=status;
   if(paymentStatus) filter.paymentStatus=paymentStatus;
   if(managerId) filter.managerId=managerId;

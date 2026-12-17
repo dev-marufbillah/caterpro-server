@@ -1,24 +1,27 @@
+const {publicError}=require('../utils/errors');
 const Package = require('../models/Package');
 const Category = require('../models/Category');
+const {escapeRegex}=require('../utils/search');
 // Challenge 1: backend search/filter/sort/pagination
 exports.list = async (req,res)=>{
   try{
     const { search='', category='', minPrice, maxPrice, sort='newest', page=1, limit=12, featured } = req.query;
     const filter = { isActive:true };
-    if(search) filter.name = { $regex: search, $options:'i' };
+    if(search){if(String(search).length>100)return res.status(400).json({success:false,message:'Search must be 100 characters or fewer'});filter.name = { $regex: escapeRegex(search), $options:'i' };}
     if(category) filter.category = category;
-    if(minPrice!==undefined && minPrice!=='') filter.pricePerPerson = { ...(filter.pricePerPerson||{}), $gte: Number(minPrice) };
-    if(maxPrice!==undefined && maxPrice!=='') filter.pricePerPerson = { ...(filter.pricePerPerson||{}), $lte: Number(maxPrice) };
+    if(minPrice!==undefined && minPrice!==''){const value=Number(minPrice);if(!Number.isFinite(value)||value<0)return res.status(400).json({success:false,message:'Invalid minimum price'});filter.pricePerPerson = { ...(filter.pricePerPerson||{}), $gte:value };}
+    if(maxPrice!==undefined && maxPrice!==''){const value=Number(maxPrice);if(!Number.isFinite(value)||value<0)return res.status(400).json({success:false,message:'Invalid maximum price'});filter.pricePerPerson = { ...(filter.pricePerPerson||{}), $lte:value };}
+    if(filter.pricePerPerson?.$gte!==undefined&&filter.pricePerPerson?.$lte!==undefined&&filter.pricePerPerson.$gte>filter.pricePerPerson.$lte)return res.status(400).json({success:false,message:'Minimum price cannot exceed maximum price'});
     if(featured==='true') filter.isFeatured = true;
     let sortObj = { createdAt:-1 };
     if(sort==='price-asc') sortObj = { pricePerPerson:1 };
     if(sort==='price-desc') sortObj = { pricePerPerson:-1 };
     if(sort==='name') sortObj = { name:1 };
-    const p = Math.max(1, parseInt(page)), l = Math.min(50, parseInt(limit)||12);
+    const rawPage=Number(page),rawLimit=Number(limit);if(!Number.isInteger(rawPage)||rawPage<1||!Number.isInteger(rawLimit)||rawLimit<1)return res.status(400).json({success:false,message:'Page and limit must be positive integers'});const p=rawPage,l=Math.min(50,rawLimit);
     const total = await Package.countDocuments(filter);
     const data = await Package.find(filter).sort(sortObj).skip((p-1)*l).limit(l).lean();
     res.json({ success:true, data, total, page:p, pages: Math.ceil(total/l), limit:l });
-  }catch(e){ res.status(500).json({ success:false, message:e.message }); }
+  }catch(e){ res.status(500).json({ success:false, message:publicError(e) }); }
 };
 exports.getOne = async (req,res)=>{
   const p = await Package.findById(req.params.id).lean();
@@ -31,7 +34,7 @@ exports.create = async (req,res)=>{
     if(!body.name || !body.description || !body.category || body.pricePerPerson==null || !body.minGuests) return res.status(400).json({ success:false, message:'Missing required fields' });
     const pkg = await Package.create({ ...body, managerId: req.user.id, managerName: req.user.name || req.user.businessName || '' });
     res.status(201).json({ success:true, data:pkg });
-  }catch(e){ res.status(500).json({ success:false, message:e.message }); }
+  }catch(e){ res.status(500).json({ success:false, message:publicError(e) }); }
 };
 exports.myPackages = async (req,res)=>{
   const data = await Package.find({ managerId: req.user.id }).sort({ createdAt:-1 }).lean();
@@ -58,7 +61,7 @@ exports.remove = async (req,res)=>{
 };
 exports.adminList = async (req,res)=>{
   const { search='', category='' } = req.query;
-  const filter={}; if(search) filter.name={$regex:search,$options:'i'}; if(category) filter.category=category;
+  const filter={}; if(search){if(String(search).length>100)return res.status(400).json({success:false,message:'Search must be 100 characters or fewer'});filter.name={$regex:escapeRegex(search),$options:'i'};} if(category) filter.category=category;
   const data = await Package.find(filter).sort({ createdAt:-1 }).lean();
   res.json({ success:true, data, total:data.length });
 };

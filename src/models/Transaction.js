@@ -13,4 +13,5 @@ const txSchema = new mongoose.Schema({
   gatewaySessionId: { type: String, default: '' },
 }, { timestamps: true });
 txSchema.index({ bookingId:1 }, { unique:true, partialFilterExpression:{ status:'Paid' } });
+txSchema.index({ bookingId:1 }, { unique:true, partialFilterExpression:{ status:'Pending' } });
 module.exports = mongoose.models.Transaction || mongoose.model('Transaction', txSchema);

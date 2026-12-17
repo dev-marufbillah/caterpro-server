@@ -1,7 +1,9 @@
+const {publicError}=require('../utils/errors');
 const { getDb } = require('../config/db');
+const {escapeRegex}=require('../utils/search');
 exports.listUsers = async (req,res)=>{
   const { role='', search='' } = req.query; const db=getDb(); if(!db) return res.json({ success:true, data:[], total:0 });
-  const filter={}; if(role) filter.role=role; if(search) filter.$or=[{ name:{$regex:search,$options:'i'} },{ email:{$regex:search,$options:'i'} }];
+  const filter={}; if(role) filter.role=role; if(search){if(String(search).length>100)return res.status(400).json({success:false,message:'Search must be 100 characters or fewer'});const safe=escapeRegex(search);filter.$or=[{ name:{$regex:safe,$options:'i'} },{ email:{$regex:safe,$options:'i'} }];}
   const data = await db.collection('user').find(filter).project({ password:0 }).sort({ createdAt:-1 }).toArray();
   res.json({ success:true, data, total:data.length });
 };
@@ -16,7 +18,7 @@ exports.createManager = async (req,res)=>{
     const userId = result.user?.id || result.id;
     await db.collection('user').updateOne({ _id: userId }, { $set:{ role:'manager', businessName: businessName||'', phone: phone||'', isActive:true } });
     res.status(201).json({ success:true, message:'Catering Manager created', data:{ id:userId, name, email, role:'manager' } });
-  }catch(e){ res.status(400).json({ success:false, message:e.message }); }
+  }catch(e){ res.status(400).json({ success:false, message:publicError(e) }); }
 };
 exports.updateUser = async (req,res)=>{
   const db=getDb(); if(!db) return res.status(500).json({ success:false, message:'DB not connected' });

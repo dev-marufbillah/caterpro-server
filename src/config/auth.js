@@ -8,7 +8,8 @@ async function initAuth(){
   if(!db){ console.warn('⚠️ BetterAuth skipped - DB not connected'); return null; }
   try{
     const secret=process.env.BETTER_AUTH_SECRET;
-    if(!secret && process.env.NODE_ENV==='production') throw new Error('BETTER_AUTH_SECRET must be set in production');
+    if(process.env.NODE_ENV==='production'&&(!secret||secret.length<32)) throw new Error('BETTER_AUTH_SECRET must be at least 32 characters in production');
+    if(process.env.NODE_ENV==='production'&&(!process.env.BETTER_AUTH_URL?.startsWith('https://')||!process.env.CLIENT_URL?.split(',').every(x=>x.trim().startsWith('https://')))) throw new Error('Production CLIENT_URL and BETTER_AUTH_URL must use HTTPS origins');
     const { betterAuth } = require('better-auth');
     let mongodbAdapter;
     try{ ({ mongodbAdapter } = require('better-auth/adapters/mongodb')); }
@@ -22,7 +23,7 @@ async function initAuth(){
       secret: secret || require('crypto').randomBytes(32).toString('hex'),
       baseURL: process.env.BETTER_AUTH_URL || `http://localhost:${process.env.PORT||5000}`,
       database: mongodbAdapter(db, client ? { client } : {}),
-      emailAndPassword: { enabled: true, minPasswordLength: 6 },
+      emailAndPassword: { enabled: true, minPasswordLength: 8 },
       socialProviders,
       session: { expiresIn: 60*60*24*7, updateAge: 60*60*24, cookieCache: { enabled: true, maxAge: 5*60 } },
       user: { additionalFields: {
@@ -38,7 +39,7 @@ async function initAuth(){
       trustedOrigins: (process.env.CLIENT_URL || 'http://localhost:3000').split(',').map(x=>x.trim()),
     });
     console.log('✅ BetterAuth initialized (MongoDB adapter + JWT plugin)');
-  }catch(e){ console.error('BetterAuth init failed:', e.message); }
+  }catch(e){ console.error('BetterAuth init failed:', process.env.NODE_ENV==='production'?'Check required auth configuration.':e.message); }
   return auth;
 }
 function getAuth(){ return auth; }
