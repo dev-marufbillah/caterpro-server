@@ -1,3 +1,4 @@
+const {publicError}=require('../utils/errors');
 const Testimonial = require('../models/Testimonial');
 const Wishlist = require('../models/Wishlist');
 const Package = require('../models/Package');
@@ -7,9 +8,9 @@ exports.wishlistAdd = async (req,res)=>{ try{ const w = await Wishlist.create({ 
 exports.wishlistList = async (req,res)=>{ const ws = await Wishlist.find({ customerId:req.user.id }).populate('packageId').lean(); res.json({ success:true, data:ws }); };
 exports.wishlistRemove = async (req,res)=>{ await Wishlist.findOneAndDelete({ customerId:req.user.id, packageId:req.params.packageId }); res.json({ success:true, message:'Removed' }); };
 exports.aiChat = async (req,res)=>{
-  try{ const { messages } = req.body; if(!messages?.length) return res.status(400).json({ success:false, message:'Messages required' });
+  try{ const { messages } = req.body; if(!Array.isArray(messages)||!messages.length) return res.status(400).json({ success:false, message:'Messages are required' }); if(messages.length>20||messages.some(m=>!['user','assistant'].includes(m?.role)||typeof m?.content!=='string'||m.content.length>2000)) return res.status(400).json({success:false,message:'Chat is limited to 20 messages of up to 2,000 characters each.'});
     const { chatWithAI } = require('../services/ai'); const result = await chatWithAI(messages); res.json({ success:true, data:result });
-  }catch(e){ res.status(500).json({ success:false, message:e.message }); }
+  }catch(e){ if(process.env.NODE_ENV!=='production')console.error('AI request failed:',e?.message); res.status(502).json({success:false,message:publicError(e,'CaterPro Assistant is temporarily unavailable. Please retry shortly.')}); }
 };
 exports.pdfQuotation = async (req,res)=>{
   const Booking = require('../models/Booking');
