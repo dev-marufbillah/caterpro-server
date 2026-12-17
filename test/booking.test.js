@@ -1,0 +1,5 @@
+const test=require('node:test');const assert=require('node:assert/strict');const {calculateBookingTotal,canTransition}=require('../src/utils/booking');const {genTxId}=require('../src/services/payment');
+test('booking total is derived from fixed per-person price and guest count',()=>{assert.equal(calculateBookingTotal(500,100),50000);assert.equal(calculateBookingTotal(475.5,20),9510)});
+test('booking total rejects invalid values',()=>{assert.throws(()=>calculateBookingTotal(-1,50));assert.throws(()=>calculateBookingTotal(500,0));assert.throws(()=>calculateBookingTotal(500,1.5))});
+test('event statuses only move forward in the required workflow',()=>{assert.equal(canTransition('Pending','Confirmed'),true);assert.equal(canTransition('Pending','Completed'),false);assert.equal(canTransition('Confirmed','Preparation'),true);assert.equal(canTransition('Preparation','In Progress'),true);assert.equal(canTransition('In Progress','Completed'),true);assert.equal(canTransition('Completed','Paid'),false)});
+test('payment transaction ids are unique-looking and prefixed',()=>{const a=genTxId(),b=genTxId();assert.match(a,/^CP[A-Z0-9]+$/);assert.notEqual(a,b)});
