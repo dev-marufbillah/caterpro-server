@@ -30,7 +30,7 @@ npm run dev            # http://localhost:5000
 ```
 
 ## Seed Accounts
-Set private `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_MANAGER_EMAIL` and `SEED_MANAGER_PASSWORD` in `.env` before `npm run seed`. The seed command never prints or stores passwords in source control. Use strong unique passwords and share access details through a secure channel. Public registrations are always Customers.
+Set private `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `.env` before `npm run seed`. A manager is optional and can be authorized by Admin later. The seed command never prints or stores passwords in source control. Use strong unique passwords and share access details through a secure channel. Public registrations are always Customers.
 
 ## API reference
 See [`API.md`](./API.md) for endpoint paths, role access, payment callbacks and workflow notes.
