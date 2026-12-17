@@ -51,7 +51,7 @@ router.post('/payments/sslcommerz/ipn', asyncRoute(pay.sslcommerzIPN));
 router.all('/payments/sslcommerz/success', asyncRoute(pay.sslcommerzSuccess));
 router.all('/payments/sslcommerz/fail', asyncRoute(pay.sslcommerzFail));
 router.all('/payments/sslcommerz/cancel', asyncRoute(pay.sslcommerzCancel));
-router.get('/payments/my', requireAuth, asyncRoute(pay.myPayments));
+router.get('/payments/my', requireAuth, requireRole('customer'), asyncRoute(pay.myPayments));
 router.get('/payments/manager', requireAuth, requireRole('manager'), asyncRoute(pay.managerPayments));
 router.get('/admin/transactions', requireAuth, requireRole('admin'), asyncRoute(pay.adminTransactions));
 router.get('/payments/:id', requireAuth, asyncRoute(pay.getOne));
